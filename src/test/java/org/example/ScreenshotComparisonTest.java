@@ -48,6 +48,11 @@ class ScreenshotComparisonTest {
     private static final int VIEWPORT_WIDTH = 1920;
     private static final int VIEWPORT_HEIGHT = 1080;
 
+    private static final String SITE_PANEL_OPENED =
+            "#site-panel.site-panel--opened, .site-panel.site-panel--opened, .tl-panel.tl-panel--opened";
+    private static final String SITE_PANEL_CLOSE_BTN =
+            "button[aria-label='Закрыть панель'], button[title='Закрыть панель'], button:has-text('Закрыть панель')";
+
     // ========== ЗДЕСЬ УКАЗЫВАТЬ ССЫЛКИ НА ПРОВЕРЯЕМЫЕ СТРАНИЦЫ ==========
     // Формат каждой строки: new String[]{"URL страницы", "имя эталона"}
     // Эталонный скриншот — файл: src/test/resources/screenshots/baseline/<имя эталона>.png
@@ -55,6 +60,47 @@ class ScreenshotComparisonTest {
     private static final List<String[]> PAGES_TO_CHECK = new ArrayList<>(List.<String[]>of(
 
 
+            new String[]{"https://aurora.travelline-web.ru/", "Отель «Мираж»"},
+            new String[]{"https://aurora.travelline-web.ru/about/", "О нас"},
+            new String[]{"https://aurora.travelline-web.ru/advantages/trenazhernyy-zal-i-basseyn/", "Тренажерный зал и бассейн"},
+            new String[]{"https://aurora.travelline-web.ru/booking/", "Бронирование номеров"},
+            new String[]{"https://aurora.travelline-web.ru/conference-halls/", "Конференц-залы"},
+            new String[]{"https://aurora.travelline-web.ru/conference-halls/konferents-zal-moskva-1/", "Конференц-зал «Москва-1»"},
+            new String[]{"https://aurora.travelline-web.ru/conference-halls/konferents-zal-moskva-2/", "Конференц-зал «Москва-2»"},
+            new String[]{"https://aurora.travelline-web.ru/conference-halls/konferents-zal-moskva-3/", "Конференц-зал «Москва-3»"},
+            new String[]{"https://aurora.travelline-web.ru/contacts/", "Контакты"},
+            new String[]{"https://aurora.travelline-web.ru/gallery/", "Фотогалерея"},
+            new String[]{"https://aurora.travelline-web.ru/gallery/konferents-zaly/", "Конференц-залы"},
+            new String[]{"https://aurora.travelline-web.ru/gallery/nomera-i-tseny/", "Номера и цены"},
+            new String[]{"https://aurora.travelline-web.ru/gallery/preimushchestva/", "Преимущества"},
+            new String[]{"https://aurora.travelline-web.ru/gallery/restorany/", "Рестораны"},
+            new String[]{"https://aurora.travelline-web.ru/gallery/uslugi/", "Услуги"},
+            new String[]{"https://aurora.travelline-web.ru/legal-information/", "Правовая информация"},
+            new String[]{"https://aurora.travelline-web.ru/lk/", "Личный кабинет"},
+            new String[]{"https://aurora.travelline-web.ru/loyalty-program/", "Программа лояльности"},
+            new String[]{"https://aurora.travelline-web.ru/news/", "Новости"},
+            new String[]{"https://aurora.travelline-web.ru/news/druzhestvennykh-k-kitayu-oteley-v-moskve-i-peterburge-stalo-eshche-bolshe/", "Дружественных к Китаю отелей в Москве и Петербурге стало еще больше"},
+            new String[]{"https://aurora.travelline-web.ru/news/google-proverit-mobilnye-stranitsy-na-skorost-zagruzki/", "Google проверит мобильные страницы на скорость загрузки"},
+            new String[]{"https://aurora.travelline-web.ru/offers/", "Акции"},
+            new String[]{"https://aurora.travelline-web.ru/offers/tarif-nevozvratnyy-skidka-6-s-zavtrakom/", "Тариф «Невозвратный - скидка 6%» (с завтраком)"},
+            new String[]{"https://aurora.travelline-web.ru/offers/tarif-optimalnyy-s-zavtrakom/", "Тариф «Оптимальный» (с завтраком)"},
+            new String[]{"https://aurora.travelline-web.ru/offers/tarif-paket-komandirovochnyy-zavtrak-uzhin/", "Тариф «Пакет командировочный» (завтрак+ужин)"},
+            new String[]{"https://aurora.travelline-web.ru/offers/tarif-rannee-bronirovanie-s-zavtrakom/", "Тариф «Раннее бронирование» (с завтраком)"},
+            new String[]{"https://aurora.travelline-web.ru/restaurants/", "Рестораны"},
+            new String[]{"https://aurora.travelline-web.ru/restaurants/briz/", "Бриз"},
+            new String[]{"https://aurora.travelline-web.ru/restaurants/faeton/", "Фаэтон"},
+            new String[]{"https://aurora.travelline-web.ru/restaurants/senor/", "Сеньор"},
+            new String[]{"https://aurora.travelline-web.ru/restaurants/udovolstvie/", "Удовольствие"},
+            new String[]{"https://aurora.travelline-web.ru/reviews/", "Отзывы"},
+            new String[]{"https://aurora.travelline-web.ru/rooms/", "Номера и цены"},
+            new String[]{"https://aurora.travelline-web.ru/rooms/apartamenty/", "Апартаменты"},
+            new String[]{"https://aurora.travelline-web.ru/rooms/lyuks/", "Люкс"},
+            new String[]{"https://aurora.travelline-web.ru/rooms/nomer-povyshennoy-komfortnosti/", "Номер повышенной комфортности"},
+            new String[]{"https://aurora.travelline-web.ru/rooms/standartnyy-dvukhmestnyy-nomer/", "Стандартный двухместный номер"},
+            new String[]{"https://aurora.travelline-web.ru/services/", "Услуги"},
+            new String[]{"https://aurora.travelline-web.ru/services/internet-vo-vsekh-nomerakh-i-obshchestvennykh-zonakh/", "Интернет во всех номерах и общественных зонах"},
+            new String[]{"https://aurora.travelline-web.ru/services/spa-tsentr-salon-krasoty/", "СПА-центр, салон красоты"},
+            new String[]{"https://aurora.travelline-web.ru/services/vizovaya-podderzhka/", "Визовая поддержка"}
             //new String[]{"https://ваш-сайт.ru/страница", "имя_эталона"}
     ));
     // =====================================================================
@@ -271,7 +317,7 @@ class ScreenshotComparisonTest {
         acceptCookiesIfPresent(page, snapshotName, cookieDefectPath, 2_000);
         log(snapshotName, "step", "acceptCookies_initial_done");
         log(snapshotName, "timing", "accept_initial_ms=" + elapsedMs(runStartedAt));
-        // Для русской версии: tl-panel — сначала «Расширенный», затем закрытие.
+        // Для русской версии: site-panel — сначала «Расширенный», затем закрытие.
         if (!isEnglish) {
             prepareTlPanelExtendedThenClose(page, snapshotName);
         }
@@ -732,72 +778,121 @@ class ScreenshotComparisonTest {
     }
 
     /**
-     * Открытая tl-panel: при наличии в форме выбора типа сайта — «Расширенный» (если ещё не выбран);
+     * Открытая site-panel: при наличии в форме выбора типа сайта — «Расширенный» (если ещё не выбран);
      * если блока выбора нет — выбор пропускается. Затем панель закрывается.
      */
     private void prepareTlPanelExtendedThenClose(Page page, String snapshotName) {
         try {
             page.waitForTimeout(2000);
-            Locator panelOpened = page.locator(".tl-panel.tl-panel--opened");
+            Locator panelOpened = page.locator(SITE_PANEL_OPENED);
             if (panelOpened.count() == 0) {
-                log(snapshotName, "tl_panel", "not_open");
+                log(snapshotName, "site_panel", "not_open");
                 return;
             }
-            log(snapshotName, "tl_panel", "opened, ensure_extended_then_close");
+            log(snapshotName, "site_panel", "opened, ensure_extended_then_close");
+
+            Locator siteFilter = page.locator(".site-panel__filter--site");
+            if (siteFilter.count() > 0) {
+                prepareSitePanelExtendedThenClose(page, siteFilter, snapshotName);
+                return;
+            }
 
             Locator header = page.locator("xpath=//*[@id=\"tl-panel-form\"]/div[1]/div[3]");
             Locator extendedBtn = page.locator(
                     "xpath=//*[@id=\"tl-panel-form\"]/div[1]/div[3]//button[2]"
             );
 
-            if (extendedBtn.count() > 0 && "true".equals(extendedBtn.first().getAttribute("aria-pressed"))) {
-                log(snapshotName, "tl_panel", "extended_already_active");
+            if (extendedBtn.count() > 0 && isExtendedSiteTypeActive(extendedBtn.first())) {
+                log(snapshotName, "site_panel", "extended_already_active");
                 closeTlPanelIfOpened(page);
                 return;
             }
 
             if (header.count() == 0) {
-                log(snapshotName, "tl_panel", "site_type_choice_unavailable_skip");
+                log(snapshotName, "site_panel", "site_type_choice_unavailable_skip");
                 closeTlPanelIfOpened(page);
                 return;
             }
 
             header.first().click(new Locator.ClickOptions().setForce(true));
             page.waitForTimeout(500);
-            if (extendedBtn.count() > 0 && !"true".equals(extendedBtn.first().getAttribute("aria-pressed"))) {
+            if (extendedBtn.count() > 0 && !isExtendedSiteTypeActive(extendedBtn.first())) {
                 extendedBtn.first().click(new Locator.ClickOptions().setForce(true));
                 page.waitForTimeout(3000);
-                log(snapshotName, "tl_panel", "extended_selected");
+                log(snapshotName, "site_panel", "extended_selected");
             } else if (extendedBtn.count() == 0) {
-                log(snapshotName, "tl_panel", "extended_button_not_found_after_open");
+                log(snapshotName, "site_panel", "extended_button_not_found_after_open");
             }
             closeTlPanelIfOpened(page);
         } catch (Exception e) {
-            log(snapshotName, "tl_panel", "prepare_failed: " + e.getMessage());
+            log(snapshotName, "site_panel", "prepare_failed: " + e.getMessage());
             closeTlPanelIfOpened(page);
         }
     }
 
-    /** Закрывает открытую tl-panel (в т.ч. international) по кнопке закрытия. */
+    private void prepareSitePanelExtendedThenClose(Page page, Locator siteFilter, String snapshotName) {
+        Locator extendedBtn = siteFilter.locator(
+                "button.site-panel__button[aria-label='Расширенный'], button:has-text('Расширенный')"
+        );
+
+        if (extendedBtn.count() > 0 && isExtendedSiteTypeActive(extendedBtn.first())) {
+            log(snapshotName, "site_panel", "extended_already_active");
+            closeTlPanelIfOpened(page);
+            return;
+        }
+
+        Locator header = siteFilter.locator(".site-panel__filter-header");
+        if (header.count() == 0) {
+            log(snapshotName, "site_panel", "site_type_choice_unavailable_skip");
+            closeTlPanelIfOpened(page);
+            return;
+        }
+
+        String filterClass = siteFilter.first().getAttribute("class");
+        if (filterClass == null || !filterClass.contains("site-panel__filter--opened")) {
+            header.first().click(new Locator.ClickOptions().setForce(true));
+            page.waitForTimeout(500);
+        }
+
+        if (extendedBtn.count() > 0 && !isExtendedSiteTypeActive(extendedBtn.first())) {
+            extendedBtn.first().click(new Locator.ClickOptions().setForce(true));
+            page.waitForTimeout(3000);
+            log(snapshotName, "site_panel", "extended_selected");
+        } else if (extendedBtn.count() == 0) {
+            log(snapshotName, "site_panel", "extended_button_not_found_after_open");
+        }
+        closeTlPanelIfOpened(page);
+    }
+
+    private boolean isExtendedSiteTypeActive(Locator extendedBtn) {
+        if ("true".equals(extendedBtn.getAttribute("aria-pressed"))) {
+            return true;
+        }
+        String className = extendedBtn.getAttribute("class");
+        return className != null && className.contains("site-panel__button--active");
+    }
+
+    /** Закрывает открытую site-panel (в т.ч. international) по кнопке закрытия. */
     private void closeTlPanelIfOpened(Page page) {
         try {
             page.waitForTimeout(2000);
-            Locator panelOpened = page.locator(".tl-panel.tl-panel--opened");
+            Locator panelOpened = page.locator(SITE_PANEL_OPENED);
             if (panelOpened.count() == 0) {
-                // Иногда виден только глобальный контрол "Закрыть панель"
-                Locator closeToggle = page.locator("button[title='Закрыть панель'], button:has-text('Закрыть панель')");
+                Locator closeToggle = page.locator(SITE_PANEL_CLOSE_BTN);
                 if (closeToggle.count() > 0 && closeToggle.first().isVisible()) {
                     closeToggle.first().click(new Locator.ClickOptions().setForce(true));
                     page.waitForTimeout(350);
                 }
                 return;
             }
-            Locator closeBtn = panelOpened.first().locator("button.tl-panel__control.tl-panel__control--close");
+            Locator closeBtn = panelOpened.first().locator(
+                    "button.site-panel__control--close, button.tl-panel__control.tl-panel__control--close"
+            );
             if (closeBtn.count() > 0) {
                 closeBtn.first().click(new Locator.ClickOptions().setForce(true));
                 page.waitForTimeout(500);
             } else {
-                Locator closeToggle = page.locator("button[title='Закрыть панель'], button:has-text('Закрыть панель')");
+                Locator closeToggle = page.locator(SITE_PANEL_CLOSE_BTN);
                 if (closeToggle.count() > 0 && closeToggle.first().isVisible()) {
                     closeToggle.first().click(new Locator.ClickOptions().setForce(true));
                     page.waitForTimeout(350);
@@ -807,25 +902,25 @@ class ScreenshotComparisonTest {
         }
     }
 
-    /** Стабилизация перед fullPage: убираем открытый фиксированный tl-panel из рендера. */
+    /** Стабилизация перед fullPage: убираем открытый фиксированный site-panel из рендера. */
     private void hardHideTlPanelArtifacts(Page page) {
         page.evaluate("() => {\n"
-                + "  const styleId = 'qa-force-hide-tl-panel-artifacts';\n"
+                + "  const styleId = 'qa-force-hide-site-panel-artifacts';\n"
                 + "  if (!document.getElementById(styleId)) {\n"
                 + "    const st = document.createElement('style');\n"
                 + "    st.id = styleId;\n"
                 + "    st.textContent = [\n"
-                + "      '#tl-panel, .tl-panel { display: none !important; visibility: hidden !important; opacity: 0 !important; }',\n"
-                + "      'button[title=\"Закрыть панель\"], button[title=\"Открыть панель\"] { display: none !important; }'\n"
+                + "      '#site-panel, .site-panel, #tl-panel, .tl-panel { display: none !important; visibility: hidden !important; opacity: 0 !important; }',\n"
+                + "      'button[aria-label=\"Закрыть панель\"], button[aria-label=\"Открыть панель\"], button[title=\"Закрыть панель\"], button[title=\"Открыть панель\"] { display: none !important; }'\n"
                 + "    ].join('\\n');\n"
                 + "    document.head.appendChild(st);\n"
                 + "  }\n"
-                + "  const p = document.getElementById('tl-panel');\n"
+                + "  const p = document.getElementById('site-panel') || document.getElementById('tl-panel');\n"
                 + "  if (p) {\n"
-                + "    p.classList.remove('tl-panel--opened');\n"
+                + "    p.classList.remove('site-panel--opened', 'tl-panel--opened');\n"
                 + "    p.classList.add('tl-panel--closed');\n"
                 + "  }\n"
-                + "  // Доп. защита: скрыть компактный фиксированный лаунчер tl-panel слева.\n"
+                + "  // Доп. защита: скрыть компактный фиксированный лаунчер панели слева.\n"
                 + "  const candidates = Array.from(document.querySelectorAll('body *'));\n"
                 + "  candidates.forEach(el => {\n"
                 + "    const s = getComputedStyle(el);\n"

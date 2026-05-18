@@ -22,7 +22,7 @@ import java.util.*;
  * Обходит весь сайт, делает скриншоты страниц (viewport 1920x1080),
  * перед скриншотом:
  * - нажимает «Принять всё» в cookie-плашке (если есть),
- * - при открытой tl-panel: если есть выбор типа сайта — «Расширенный», иначе шаг пропускается; затем закрывает панель,
+ * - при открытой site-panel: если есть выбор типа сайта — «Расширенный», иначе шаг пропускается; затем закрывает панель,
  * - повторно закрывает cookie после скролла; перед скриншотом пишет в лог состояние панели.
  */
 public class Main {
@@ -227,7 +227,7 @@ public class Main {
         waitForPageFullyLoaded();
         acceptCookiesIfPresent(2_000, pageUrl, cookieDefectPath);
 
-        // 1) Боковая tl-panel: сначала тип сайта «Расширенный», затем закрытие
+        // 1) Боковая site-panel: сначала тип сайта «Расширенный», затем закрытие
         prepareTlPanelExtendedThenClose();
 
         // 1) Ждём 5 секунд перед началом скролла
@@ -436,15 +436,26 @@ public class Main {
         page.screenshot(new Page.ScreenshotOptions().setPath(defectPath).setFullPage(true));
     }
 
+    private static final String SITE_PANEL_OPENED =
+            "#site-panel.site-panel--opened, .site-panel.site-panel--opened, .tl-panel.tl-panel--opened";
+    private static final String SITE_PANEL_CLOSE_BTN =
+            "button[aria-label='Закрыть панель'], button[title='Закрыть панель'], button:has-text('Закрыть панель')";
+
     /**
-     * Открытая tl-panel: если в форме есть UI выбора типа сайта — выбираем «Расширенный» (пока не выбран);
+     * Открытая site-panel: если в форме есть UI выбора типа сайта — выбираем «Расширенный» (пока не выбран);
      * если такого блока нет — шаг выбора пропускается. Затем панель закрывается.
      */
     private void prepareTlPanelExtendedThenClose() {
         try {
             page.waitForTimeout(2000);
-            Locator panelOpened = page.locator(".tl-panel.tl-panel--opened");
+            Locator panelOpened = page.locator(SITE_PANEL_OPENED);
             if (panelOpened.count() == 0) {
+                return;
+            }
+
+            Locator siteFilter = page.locator(".site-panel__filter--site");
+            if (siteFilter.count() > 0) {
+                prepareSitePanelExtendedThenClose(siteFilter);
                 return;
             }
 
@@ -453,7 +464,7 @@ public class Main {
                     "xpath=//*[@id=\"tl-panel-form\"]/div[1]/div[3]//button[2]"
             );
 
-            if (extendedBtn.count() > 0 && "true".equals(extendedBtn.first().getAttribute("aria-pressed"))) {
+            if (extendedBtn.count() > 0 && isExtendedSiteTypeActive(extendedBtn.first())) {
                 closeTlPanelIfOpened();
                 return;
             }
@@ -465,34 +476,73 @@ public class Main {
 
             header.first().click(new Locator.ClickOptions().setForce(true));
             page.waitForTimeout(500);
-            if (extendedBtn.count() > 0 && !"true".equals(extendedBtn.first().getAttribute("aria-pressed"))) {
+            if (extendedBtn.count() > 0 && !isExtendedSiteTypeActive(extendedBtn.first())) {
                 extendedBtn.first().click(new Locator.ClickOptions().setForce(true));
                 page.waitForTimeout(3000);
             }
             closeTlPanelIfOpened();
         } catch (Exception e) {
-            System.err.println("tl-panel: ошибка при работе с панелью: " + e.getMessage());
+            System.err.println("site-panel: ошибка при работе с панелью: " + e.getMessage());
             closeTlPanelIfOpened();
         }
     }
 
+    private void prepareSitePanelExtendedThenClose(Locator siteFilter) {
+        Locator extendedBtn = siteFilter.locator(
+                "button.site-panel__button[aria-label='Расширенный'], button:has-text('Расширенный')"
+        );
+
+        if (extendedBtn.count() > 0 && isExtendedSiteTypeActive(extendedBtn.first())) {
+            closeTlPanelIfOpened();
+            return;
+        }
+
+        Locator header = siteFilter.locator(".site-panel__filter-header");
+        if (header.count() == 0) {
+            closeTlPanelIfOpened();
+            return;
+        }
+
+        String filterClass = siteFilter.first().getAttribute("class");
+        if (filterClass == null || !filterClass.contains("site-panel__filter--opened")) {
+            header.first().click(new Locator.ClickOptions().setForce(true));
+            page.waitForTimeout(500);
+        }
+
+        if (extendedBtn.count() > 0 && !isExtendedSiteTypeActive(extendedBtn.first())) {
+            extendedBtn.first().click(new Locator.ClickOptions().setForce(true));
+            page.waitForTimeout(3000);
+        }
+        closeTlPanelIfOpened();
+    }
+
+    private boolean isExtendedSiteTypeActive(Locator extendedBtn) {
+        if ("true".equals(extendedBtn.getAttribute("aria-pressed"))) {
+            return true;
+        }
+        String className = extendedBtn.getAttribute("class");
+        return className != null && className.contains("site-panel__button--active");
+    }
+
     private void closeTlPanelIfOpened() {
         try {
-            Locator panelOpened = page.locator(".tl-panel.tl-panel--opened");
+            Locator panelOpened = page.locator(SITE_PANEL_OPENED);
             if (panelOpened.count() == 0) {
-                Locator closeToggle = page.locator("button[title='Закрыть панель'], button:has-text('Закрыть панель')");
+                Locator closeToggle = page.locator(SITE_PANEL_CLOSE_BTN);
                 if (closeToggle.count() > 0 && closeToggle.first().isVisible()) {
                     closeToggle.first().click(new Locator.ClickOptions().setForce(true));
                     page.waitForTimeout(350);
                 }
                 return;
             }
-            Locator closeBtn = panelOpened.first().locator("button.tl-panel__control.tl-panel__control--close");
+            Locator closeBtn = panelOpened.first().locator(
+                    "button.site-panel__control--close, button.tl-panel__control.tl-panel__control--close"
+            );
             if (closeBtn.count() > 0) {
                 closeBtn.first().click(new Locator.ClickOptions().setForce(true));
                 page.waitForTimeout(500);
             } else {
-                Locator closeToggle = page.locator("button[title='Закрыть панель'], button:has-text('Закрыть панель')");
+                Locator closeToggle = page.locator(SITE_PANEL_CLOSE_BTN);
                 if (closeToggle.count() > 0 && closeToggle.first().isVisible()) {
                     closeToggle.first().click(new Locator.ClickOptions().setForce(true));
                     page.waitForTimeout(350);
